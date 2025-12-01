@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>متجر - تجربة فاخرة</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#050814; --bg2:#071133; --glass: rgba(255,255,255,0.04);
+  --accent:#4da6ff; --accent-2:#6ee7c3; --muted:rgba(255,255,255,0.75);
+  --card: rgba(255,255,255,0.03);
+  --glass-border: rgba(255,255,255,0.06);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;font-family:'Tajawal',Tahoma,Arial,sans-serif;
+  background: linear-gradient(180deg,var(--bg1),var(--bg2));
+  color:#e9f2ff;padding:20px;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* layout */
+.container{max-width:1100px;margin:12px auto;display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:980px){ .container{grid-template-columns:1fr 360px} }
+
+.header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#2b78e6);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#00101f}
+.title{font-size:18px;font-weight:700;margin:0}
+.sub{color:var(--muted);font-size:13px}
+
+/* main product card */
+.product{
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+  border-radius:14px;padding:18px;border:1px solid var(--glass-border);backdrop-filter:blur(8px)
+}
+.product-grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:820px){ .product-grid{grid-template-columns:360px 1fr} }
+
+.prod-media{display:flex;flex-direction:column;gap:10px;align-items:center}
+.prod-media img{width:320px;max-width:100%;height:auto;border-radius:12px;border:1px solid rgba(255,255,255,0.04);background:#071226;padding:10px}
+.badge{background:linear-gradient(90deg,var(--accent),#2b78e6);padding:8px 12px;border-radius:999px;color:#00101f;font-weight:700;font-size:13px}
+
+/* info */
+.prod-info h1{margin:0 0 6px 0;font-size:22px}
+.price{font-size:20px;font-weight:800;color:var(--accent);margin:8px 0}
+.specs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.spec{background:rgba(255,255,255,0.02);padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);font-size:13px;color:var(--muted)}
+
+/* actions */
+.actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.btn{padding:10px 14px;border-radius:12px;border:none;font-weight:700;cursor:pointer;background:linear-gradient(90deg,var(--accent),#2b78e6);color:#00101f}
+.btn.ghost{background:transparent;border:1px solid var(--glass-border);color:var(--muted)}
+
+/* side panel */
+.side{display:flex;flex-direction:column;gap:12px}
+.side .card{background:var(--card);padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+.delivery{font-size:14px;color:var(--muted)}
+
+/* upload / propose */
+.upload-box{border:2px dashed rgba(255,255,255,0.04);padding:10px;border-radius:10px;text-align:center;color:var(--muted)}
+.input{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#eaf2ff}
+
+/* modal styles */
+.modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.6);display:none;align-items:center;justify-content:center;z-index:60}
+.modal{width:100%;max-width:720px;background:linear-gradient(180deg,rgba(255,255,255,0.03),transparent);border-radius:12px;padding:16px;border:1px solid var(--glass-border);backdrop-filter:blur(8px);color:#eaf2ff}
+.modal h2{margin:0 0 8px 0}
+
+/* small helper */
+.note{font-size:13px;color:var(--muted);margin-top:6px}
+.popup{position:relative}
+.tooltip{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:#00122a;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);font-size:13px;color:var(--muted);display:none}
+
+/* list of proposals */
+.proposal{display:flex;gap:10px;align-items:center;border-radius:10px;padding:8px;border:1px solid rgba(255,255,255,0.03);background:rgba(255,255,255,0.01)}
+.proposal img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,0.03)}
+.small{font-size:13px;color:var(--muted)}
+
+.footer{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <div class="brand">
+      <div class="logo">MF</div>
+      <div>
+        <div class="title">متجر متميز — عرض تجريبي</div>
+        <div class="sub">أزرق ليلي • تجربة واجهة فاخرة</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn ghost" id="contactBtn">تواصل مع البائع</button>
+      <button class="btn" id="adminBtn">لوحة المالك</button>
+    </div>
+  </header>
+
+  <!-- main -->
+  <main class="product">
+    <div class="product-grid">
+      <div class="prod-media">
+        <div class="badge">متوفر الآن</div>
+        <!-- sample image (source: موقع تجاري) -->
+        <img id="productImage" src="https://cache.t-mobile.com/content/dam/t-mobile/en-p/cell-phone/apple-iphone-12-1.png" alt="iPhone 12 blue">
+        <div class="note">صورة كمثال مأخوذة من صفحة منتج تجاري. </div>
+      </div>
+
+      <div class="prod-info">
+        <h1 id="prodTitle">Apple iPhone 12 — ازرق</h1>
+        <div class="price" id="prodPrice">70,000 د.ج</div>
+        <div class="specs">
+          <div class="spec">البطارية: 97%</div>
+          <div class="spec">الحالة العامة: 10/10</div>
+          <div class="spec">القطع: أصلية</div>
+          <div class="spec">اللون: أزرق</div>
+        </div>
+
+        <p class="note" style="margin-top:10px">التوصيل متوفر لكل الولايات و مكاتب البريد.</p>
+
+        <div class="actions">
+          <button class="btn" id="buyNow">شراء الآن</button>
+          <button class="btn ghost" id="addToCart">أضف إلى السلة</button>
+          <button class="btn ghost" id="proposeBtn">اقترح منتجك هنا</button>
+        </div>
+
+        <div style="margin-top:12px">
+          <h3 style="margin:0 0 6px 0">وصف المنتج</h3>
+          <p class="small" style="margin:0;color:var(--muted)">هاتف iPhone 12 بحالة ممتازة، شاشة نظيفة، جميع القطع أصلية. تجربة مثالية للمستخدمين الباحثين عن جودة وسعر مناسب.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- sidebar -->
+  <aside class="side">
+    <div class="card">
+      <h3 style="margin:0 0 8px 0">خدمات التوصيل</h3>
+      <div class="delivery">متوفر التوصيل لكل الولايات — خدمة شحن سريع و تسليم لمكاتب البريد.</div>
+      <div class="note">خيارات الشحن قابلة للتعديل حسب طلب العميل.</div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px 0">أقترح منتجك</h3>
+      <div class="upload-box" id="uploadBox">
+        <input type="file" id="fileInput" accept="image/*" style="display:none">
+        <button class="btn ghost" id="pickFile">اختر صورة / رفع</button>
+        <div class="note" style="margin-top:8px">يمكن للعميل رفع صورة منتجه، ثم إرسال اقتراح لصاحب المتجر للمراجعة.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px 0">سعر مميز</h3>
+      <div class="note">لدفع الاستفسار: اضغط شراء الآن لفتح نموذج الطلب البسيط.</div>
+    </div>
+  </aside>
+
+  <!-- modals -->
+  <div class="modal-backdrop" id="modalBuy">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h2>نموذج طلب — شراء الآن</h2>
+      <p class="small">املأ المعلومات وسيُفتح تطبيق البريد لإرسال تفاصيل الطلب لصاحب المتجر.</p>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+        <input class="input" id="buyerName" placeholder="الاسم" />
+        <input class="input" id="buyerPhone" placeholder="الهاتف" />
+        <input class="input" id="buyerAddress" placeholder="عنوان التوصيل / المدينة" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+        <button class="btn ghost" onclick="closeModal('modalBuy')">إلغاء</button>
+        <button class="btn" id="sendOrder">أرسل الطلب (فتح البريد)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalContact">
+    <div class="modal" role="dialog">
+      <h2>تواصل مع البائع</h2>
+      <p class="small">اختر وسيلة للتواصل أو أرسل رسالة إلكترونية مباشرة.</p>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn" id="waBtn">واتساب</button>
+        <button class="btn ghost" id="mailBtn">إيميل</button>
+        <button class="btn ghost" id="callBtn">اتصال</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- admin modal -->
+  <div class="modal-backdrop" id="modalAdmin">
+    <div class="modal" role="dialog">
+      <h2>لوحة المالك — طلبات مقترحة</h2>
+      <p class="small">هنا ستظهر المنتجات المقترحة من العملاء (محليًا في المتصفح). يمكنك الموافقة لنشرها.</p>
+      <div id="proposalsList" style="margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+        <button class="btn ghost" onclick="closeModal('modalAdmin')">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="footer">© <span id="year"></span> متجر تجريبي — حقوق محفوظة</footer>
+
+<script>
+/* ====== CONFIG ====== */
+const CONFIG = {
+  ownerEmail: "bakrouabdelfetah@gmail.com", // ضع إيميل صاحب المتجر هنا
+  whatsappNumber: "", // مثال: "213661234567"
+  phone: "" // مثال: "00213661234567"
+};
+/* ==================== */
+
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* elements */
+const buyNow = document.getElementById('buyNow');
+const modalBuy = document.getElementById('modalBuy');
+const contactBtn = document.getElementById('contactBtn');
+const modalContact = document.getElementById('modalContact');
+const modalAdmin = document.getElementById('modalAdmin');
+const adminBtn = document.getElementById('adminBtn');
+const pickFile = document.getElementById('pickFile');
+const fileInput = document.getElementById('fileInput');
+const proposalsList = document.getElementById('proposalsList');
+const proposeBtn = document.getElementById('proposeBtn');
+
+/* open/close modal helpers */
+function openModal(id){ document.getElementById(id).style.display='flex'; }
+function closeModal(id){ document.getElementById(id).style.display='none'; }
+
+/* BUY flow (opens email client with order details) */
+buyNow.addEventListener('click', ()=> openModal('modalBuy'));
+document.getElementById('sendOrder').addEventListener('click', ()=>{
+  const name = document.getElementById('buyerName').value || 'زبون';
+  const phone = document.getElementById('buyerPhone').value || '';
+  const addr = document.getElementById('buyerAddress').value || '';
+  const title = encodeURIComponent('طلب شراء: iPhone 12');
+  const bodyText = `الاسم: ${name}%0Aالهاتف: ${phone}%0Aالعنوان: ${addr}%0Aالمنتج: iPhone 12 - 70000 د.ج%0Aالمرجع: تجربة عرض`;
+  const mailto = `mailto:${CONFIG.ownerEmail}?subject=${title}&body=${bodyText}`;
+  window.location.href = mailto;
+  setTimeout(()=> closeModal('modalBuy'), 300);
+});
+
+/* contact popup */
+contactBtn.addEventListener('click', ()=> openModal('modalContact'));
+document.getElementById('waBtn').addEventListener('click', ()=>{
+  if(!CONFIG.whatsappNumber){ alert('رقم واتساب غير مضاف'); return; }
+  const url = 'https://wa.me/' + CONFIG.whatsappNumber + '?text=' + encodeURIComponent('مرحبًا، لدي استفسار عن منتج');
+  window.open(url,'_blank');
+});
+document.getElementById('mailBtn').addEventListener('click', ()=>{
+  window.location.href = `mailto:${CONFIG.ownerEmail}?subject=${encodeURIComponent('استفسار من الموقع')}`;
+});
+document.getElementById('callBtn').addEventListener('click', ()=>{
+  if(!CONFIG.phone){ alert('رقم الهاتف غير مضاف'); return; }
+  window.location.href = 'tel:' + CONFIG.phone;
+});
+
+/* upload/propose product (client-side proposal) */
+pickFile.addEventListener('click', ()=> fileInput.click());
+
+fileInput.addEventListener('change', async (ev)=>{
+  const f = ev.target.files[0];
+  if(!f) return;
+  if(!f.type.startsWith('image/')) { alert('اختر ملف صورة'); return; }
+  // read as data URL
+  const reader = new FileReader();
+  reader.onload = ()=> {
+    const dataUrl = reader.result;
+    // open small form to get title/price
+    const title = prompt('اسم المنتج (مثال: هاتف iPhone 12)') || 'منتج مقترح';
+    const price = prompt('السعر المقترح (مثال: 70000 د.ج)') || '';
+    const desc = prompt('ملاحظة قصيرة أو وصف') || '';
+    // create proposal object
+    const id = 'p_' + Date.now();
+    const proposal = { id, title, price, desc, image: dataUrl, date: new Date().toISOString() };
+    // save to localStorage
+    const arr = JSON.parse(localStorage.getItem('proposals'||'[]')) || JSON.parse(localStorage.getItem('proposals') || '[]');
+    arr.push(proposal);
+    localStorage.setItem('proposals', JSON.stringify(arr));
+    alert('تم حفظ الاقتراح وسيظهر في لوحة المالك للمراجعة. كما سيفتح بريدك لإرسال إخطار للبائع.');
+    // open mailto to notify owner (can't attach file via mailto reliably)
+    const mailBody = encodeURIComponent(`تم تقديم منتج جديد للمراجعة: ${title}\nالسعر: ${price}\nملاحظة: ${desc}\n--\nافتح لوحة المالك لمراجعة الصورة والموافقة على نشرها.`);
+    window.location.href = `mailto:${CONFIG.ownerEmail}?subject=${encodeURIComponent('اقتراح منتج جديد للمراجعة')}&body=${mailBody}`;
+    // refresh admin list for convenience
+    renderProposals();
+  };
+  reader.readAsDataURL(f);
+});
+
+/* admin (عرض/موافقة على الطلبات) */
+adminBtn.addEventListener('click', ()=> {
+  openModal('modalAdmin');
+  renderProposals();
+});
+
+function renderProposals(){
+  const arr = JSON.parse(localStorage.getItem('proposals') || '[]');
+  proposalsList.innerHTML = '';
+  if(!arr.length){ proposalsList.innerHTML = '<div class="small">لا توجد مقترحات حالياً.</div>'; return; }
+  arr.reverse().forEach(p=>{
+    const el = document.createElement('div');
+    el.className = 'proposal';
+    el.innerHTML = `
+      <img src="${p.image}" alt="${escapeHtml(p.title)}">
+      <div style="flex:1">
+        <div style="font-weight:700">${escapeHtml(p.title)} <span style="color:var(--muted);font-weight:600"> - ${escapeHtml(p.price)}</span></div>
+        <div class="small">${escapeHtml(p.desc)}</div>
+        <div class="small" style="margin-top:6px;color:var(--muted)">تاريخ: ${new Date(p.date).toLocaleString()}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button class="btn" onclick="approveProposal('${p.id}')">موافقة ونشر</button>
+        <button class="btn ghost" onclick="rejectProposal('${p.id}')">رفض</button>
+      </div>
+    `;
+    proposalsList.appendChild(el);
+  });
+}
+
+/* approve -> publish to products (stored in localStorage.products) */
+function approveProposal(id){
+  const arr = JSON.parse(localStorage.getItem('proposals') || '[]');
+  const idx = arr.findIndex(x=>x.id===id);
+  if(idx === -1) return alert('لم يتم العثور على الاقتراح');
+  const [proposal] = arr.splice(idx,1);
+  localStorage.setItem('proposals', JSON.stringify(arr));
+  // add to published products
+  const prods = JSON.parse(localStorage.getItem('products') || '[]');
+  prods.push({
+    id: 'prod_' + Date.now(),
+    title: proposal.title,
+    price: proposal.price,
+    desc: proposal.desc,
+    image: proposal.image
+  });
+  localStorage.setItem('products', JSON.stringify(prods));
+  renderProposals();
+  alert('تمت الموافقة ونشر المنتج محليًا. (سيظهر بعد إعادة تحميل الصفحة في قائمة المنتجات المنشورة)');
+  // for demo: append to UI (we'll add to products area if exists)
+  loadPublishedProducts();
+}
+
+function rejectProposal(id){
+  if(!confirm('هل تريد رفض هذا الاقتراح وحذفه؟')) return;
+  const arr = JSON.parse(localStorage.getItem('proposals') || '[]');
+  const filtered = arr.filter(x=>x.id!==id);
+  localStorage.setItem('proposals', JSON.stringify(filtered));
+  renderProposals();
+}
+
+/* helper: escape */
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+/* load published products into a simple gallery (demo: appends below product) */
+function loadPublishedProducts(){
+  const prods = JSON.parse(localStorage.getItem('products') || '[]');
+  // remove old
+  const existing = document.getElementById('publishedGallery');
+  if(existing) existing.remove();
+  if(!prods.length) return;
+  const wrapper = document.createElement('div');
+  wrapper.id = 'publishedGallery';
+  wrapper.style.marginTop='12px';
+  wrapper.innerHTML = '<h3>منتجات منشورة (محليًا)</h3>';
+  const grid = document.createElement('div');
+  grid.style.display='grid';
+  grid.style.gridTemplateColumns = 'repeat(auto-fit,minmax(160px,1fr))';
+  grid.style.gap='10px';
+  prods.slice().reverse().forEach(p=>{
+    const c = document.createElement('div');
+    c.style.background='rgba(255,255,255,0.02)';
+    c.style.border='1px solid rgba(255,255,255,0.03)';
+    c.style.padding='8px';
+    c.style.borderRadius='10px';
+    c.innerHTML = `<img src="${p.image}" style="width:100%;height:120px;object-fit:cover;border-radius:8px"><div style="font-weight:700;margin-top:6px">${escapeHtml(p.title)}</div><div style="color:var(--muted)">${escapeHtml(p.price)}</div>`;
+    grid.appendChild(c);
+  });
+  wrapper.appendChild(grid);
+  document.querySelector('main.product').appendChild(wrapper);
+}
+loadPublishedProducts();
+
+/* On page load, also append built-in demo published product (iPhone 12) into products if not exists */
+(function ensureDemoProduct(){
+  // check if demo exists by title
+  const prods = JSON.parse(localStorage.getItem('products') || '[]');
+  const exists = prods.some(p => p.title && p.title.toLowerCase().includes('iphone 12'));
+  if(!exists){
+    prods.push({
+      id:'demo_iphone12',
+      title:'iPhone 12 — ازرق (تجريبي)',
+      price:'70,000 د.ج',
+      desc:'البطارية 97 — الحالة العامة 10/10 — كل القطع أصلية',
+      image: 'https://cache.t-mobile.com/content/dam/t-mobile/en-p/cell-phone/apple-iphone-12-1.png'
+    });
+    localStorage.setItem('products', JSON.stringify(prods));
+    loadPublishedProducts();
+  }
+})();
+
+/* proposeBtn opens file picker */
+proposeBtn.addEventListener('click', ()=> { pickFile.click(); });
+
+/* click outside modal to close */
+document.querySelectorAll('.modal-backdrop').forEach(b=>{
+  b.addEventListener('click', (ev)=>{ if(ev.target===b) b.style.display='none'; });
+});
+
+/* small UI: add to cart shows tooltip */
+document.getElementById('addToCart').addEventListener('click', ()=>{
+  alert('تمت إضافة المنتج إلى السلة (تجريبي).');
+});
+
+</script>
+</body>
+</html>
